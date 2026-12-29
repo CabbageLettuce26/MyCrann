@@ -1,0 +1,94 @@
+/* The shared web page is built from its own folder but uses components from all of them. */
+@import 'tailwindcss' source('./');
+
+/* Light and dark values sit together; the main process picks the theme. */
+@theme {
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --color-page: light-dark(#f4f3f0, #171614);
+  --color-side: light-dark(#eae8e3, #1d1c19);
+  --color-panel: light-dark(#ffffff, #242320);
+  --color-hover: light-dark(#eeece7, #302e2a);
+  --color-line: light-dark(#dfdcd5, #393731);
+  --color-ink: light-dark(#23211d, #f0eee9);
+  --color-muted: light-dark(#6a665d, #a5a095);
+  --color-accent: light-dark(#1f6b4f, #5fbf97);
+  --color-accent-ink: light-dark(#ffffff, #10251c);
+  --color-danger: light-dark(#ab3326, #f0897c);
+  --color-male: light-dark(#d5e3ef, #2c4358);
+  --color-female: light-dark(#f2dbe0, #573541);
+  --color-branch-0: light-dark(#d3e2ef, #29425a);
+  --color-branch-1: light-dark(#d5e8da, #28493a);
+  --color-branch-2: light-dark(#f3e4c6, #584526);
+  --color-branch-3: light-dark(#f1d9de, #593742);
+  --color-neutral: light-dark(#e4e0d7, #46433b);
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+  body {
+    @apply bg-page text-ink overflow-hidden text-sm antialiased;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+  dialog {
+    margin: auto;
+    color: inherit;
+  }
+  dialog[open] {
+    animation: appear 0.16s ease-out;
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
+}
+
+@utility animate-appear {
+  animation: appear 0.18s ease-out;
+}
+
+@utility animate-fade {
+  animation: fade 0.5s ease-out;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Cards glide to their new places when the focus changes. */
+.card {
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.3, 1);
+  animation: fade 0.35s ease-out;
+}
+
+
+/* Hundreds of these can be on screen at once. */
+.card.still {
+  transition: none;
+  animation: none;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

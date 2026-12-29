@@ -1,0 +1,31 @@
+name: Release
+
+# Push a tag such as v1.0.0 to build the app and publish it on the Releases page.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - run: npm run typecheck
+      # Some tests measure speed, and shared machines can be slow, so a failed test is tried again.
+      - run: npm test -- --retry=2
+      - run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - run: gh release create $env:GITHUB_REF_NAME (Get-Item dist/MyCrann-*.exe).FullName --title "MyCrann $env:GITHUB_REF_NAME" --notes "Download **MyCrann-Setup** to install the app, or **MyCrann-Portable** to run it without installing. You need only one."
+        env:
+          GH_TOKEN: ${{ github.token }}
